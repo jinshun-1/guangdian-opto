@@ -108,7 +108,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   /* ---- 显示（抽签菜单用，先于其它外设初始化便于排查）---- */
-  oled_init();
+  OLED_Init();
 
   /* ---- F103 驱动板：电机指令 + 编码器上报 ---- */
   f103_uart_init();

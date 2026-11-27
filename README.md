@@ -87,7 +87,8 @@ docs/                  架构说明与交接文档
 | `optical_flow.c` | UP-F7 光流 14 字节定长帧解析 |
 | `imu10.c` | JY901 11 字节帧解析 + 配置指令 |
 | `vision.c` | K230 行协议解析（棋子红白 + 像素坐标） |
-| `motor.c` / `servo.c` / `oled.c` | 四轮下发 / 双杆舵机 / 显示 |
+| `motor.c` / `servo.c` | 四轮速度下发 / 双杆舵机 PWM |
+| `oled.c` / `font.c` | SSD1306 帧缓冲驱动 + 16×16 中文字库 |
 | `uart_ring.h` | 环形缓冲，header-only，四路串口共用 |
 
 ## 文档

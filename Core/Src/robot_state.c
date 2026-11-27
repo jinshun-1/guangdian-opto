@@ -181,8 +181,6 @@ static uint8_t btn_edge(uint8_t *last, GPIO_TypeDef *port, uint16_t pin)
 
 static void menu_step(void)
 {
-    char s[22];
-
     s_status_screen = 0;
 
     if(btn_edge(&s_btn1_last, CTRL_BTN1_PORT, CTRL_BTN1_PIN))
@@ -208,15 +206,15 @@ static void menu_step(void)
         return;
     }
 
-    oled_clear();
-    oled_show_string(0, 0, "   DRAW MENU");
-    sprintf(s, "START:%s", (s_menu_team == ROBOT_TEAM_RED) ? "RED(LEFT)" : "BLUE(RGHT)");
-    oled_show_string(2, 0, s);
-    sprintf(s, "GOAL:%s", (s_menu_team == ROBOT_TEAM_RED) ? "LEFT" : "RIGHT");
-    oled_show_string(3, 0, s);
-    oled_show_string(5, 0, "PC1:switch");
-    oled_show_string(6, 0, "PC3:OK");
-    oled_refresh();
+    /* 全中文菜单：16x16 字模，一行 8 个汉字，共 4 行 */
+    OLED_NewFrame();
+    OLED_PrintString(32,  0, "光电象棋", &font16x16, OLED_COLOR_NORMAL);
+    OLED_PrintString(28, 16, (s_menu_team == ROBOT_TEAM_RED) ? "阵营:红方" : "阵营:蓝方",
+                     &font16x16, OLED_COLOR_NORMAL);
+    OLED_PrintString(28, 32, (s_menu_team == ROBOT_TEAM_RED) ? "球门:左侧" : "球门:右侧",
+                     &font16x16, OLED_COLOR_NORMAL);
+    OLED_PrintString( 4, 48, "PC1切换 PC3开始", &font16x16, OLED_COLOR_NORMAL);
+    OLED_ShowFrame();
 }
 
 /* ================================================================================================
@@ -228,13 +226,16 @@ static void status_show_step(uint32_t now)
 
     if(!s_status_screen)
     {
-        oled_clear();
-        oled_refresh_pages(0, 7);
         s_status_screen = 1;
+        s_status_tick   = 0;        /* 强制本拍立刻画一次 */
     }
 
-    if((now - s_status_tick) < 100u) { return; }
+    /* 5Hz 足够看数；16px 字体占 6 页，刷一次约 17ms，100ms 周期的话会吃掉两成 CPU */
+    if((now - s_status_tick) < 200u) { return; }
     s_status_tick = now;
+
+    /* 状态页保持 ASCII：16 像素高的等宽字体，一行 16 个字符，信息密度比汉字高 */
+    OLED_NewFrame();
 
     {
         const char *name = "IDLE";
@@ -245,16 +246,16 @@ static void status_show_step(uint32_t now)
         sprintf(s, "%s %d %d", name,
                 (int)(nav_ekf_get_x() * 100.0f),
                 (int)(nav_ekf_get_y() * 100.0f));
+        OLED_PrintASCIIString(0, 0, s, &afont16x8, OLED_COLOR_NORMAL);
     }
-    oled_show_string(0, 0, s);
 
     sprintf(s, "YAW %d", (int)(nav_ekf_get_yaw() * 57.29578f));
-    oled_show_string(2, 0, s);
+    OLED_PrintASCIIString(0, 16, s, &afont16x8, OLED_COLOR_NORMAL);
 
     sprintf(s, "VIS %d", (int)vision_count);
-    oled_show_string(3, 0, s);
+    OLED_PrintASCIIString(0, 32, s, &afont16x8, OLED_COLOR_NORMAL);
 
-    oled_refresh_pages(0, 3);
+    OLED_ShowFrame();
 }
 
 /* ================================================================================================

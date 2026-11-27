@@ -52,7 +52,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/mecanum.c          # 麦轮正/逆运动学（纯数学）
     Core/Src/motor.c            # 四轮速度下发
     Core/Src/nav_ekf.c          # 融合定位（TIM6 中断 100Hz）
-    Core/Src/oled.c             # SSD1306（硬件 I2C1）
+    Core/Src/oled.c             # SSD1306 驱动（硬件 I2C1，帧缓冲 + 脏页刷新）
+    Core/Src/font.c             # 字库：ASCII 16x8 + 中文 16x16
     Core/Src/servo.c            # 双杆围栏舵机（TIM2 PWM）
     Core/Src/robot_state.c      # 整车状态机
 )
