@@ -213,7 +213,8 @@ static void menu_step(void)
                      &font16x16, OLED_COLOR_NORMAL);
     OLED_PrintString(28, 32, (s_menu_team == ROBOT_TEAM_RED) ? "球门:左侧" : "球门:右侧",
                      &font16x16, OLED_COLOR_NORMAL);
-    OLED_PrintString( 4, 48, "PC1切换 PC3开始", &font16x16, OLED_COLOR_NORMAL);
+    /* "KEY1切换KEY3开始" = 4×8 + 32 + 4×8 + 32 = 128px，正好铺满，不能再加空格 */
+    OLED_PrintString( 0, 48, "KEY1切换KEY3开始", &font16x16, OLED_COLOR_NORMAL);
     OLED_ShowFrame();
 }
 
